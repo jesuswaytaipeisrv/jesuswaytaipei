@@ -10,6 +10,23 @@
 
 ---
 
+## 本次修改記錄（2026-12-20，龍蝦）— 12-17 週四本機排程沒跑（龍蝦沒開機），手動補推主日 12.13
+
+只改網站內容，程式沒動。
+
+- **現象**：12-17（四）21:00 本機排程沒有觸發，`update_sunday_launchd.log` 與 `last_run.json` 都停在 12-10。
+  依 wifi-monitor `scan.log`（每 5 分鐘一筆）重建開機時段：12-16 18:04 關機 → 12-17 15:17~17:12 → 12-18 06:18~06:58、17:45~21:49 → 12-19 16:35~16:50 → 12-20 15:58。
+  龍蝦這幾天被帶出門（不在家中網路），**週四 21:00 與週五 10:07 心跳都剛好沒開機**，launchd 不會補跑關機期間錯過的排程，所以心跳也沒告警。
+- **補救層**：GitHub Actions 12-18 06:21 有跑（run 50239260590），但 yt-dlp 在雲端抓不到 `upIlAEoI29s` 的日期 → 失敗，log 有「可能漏更新」（應有發 Telegram），沒有自己補上。
+- **處理**：12-20 16:00 使用者同意後手動跑 `/opt/homebrew/bin/python3 update_sunday.py`，選到清單 #01 `upIlAEoI29s`〈極度順服 Radical Obedience｜舊鞋救命發起人 雷可樂 Kara〉，
+  commit `170034e` 已 push、Pages 部署 success。樣青最新仍是 11.22（`9DmVm2phJOE`，已在站上，跳過）。
+- **英文講員更正（使用者指定）**：Gemini 譯成「Kara Leung, Founder of Steps Beyond / No Shoe Left Behind」。
+  舊鞋救命英文名依使用者提供的 https://www.step30.org/en/plan/335 改為 **Shoes for Life**；姓氏「Leung」無出處（官網沒有她的英文全名），依使用者指示只寫「Kara」。
+  最終：`Kara, Founder of Shoes for Life`，兩個 fix commit 已 push、部署 success。
+- **驗證**：`git status -sb` 與 origin 一致；`gh run list` Pages 部署三次皆 success；`curl https://www.jesuswaytaipei.org/en/sunday.html` 確認線上顯示新寫法。
+  未用瀏覽器看畫面（只是表格多一列，版型未動）；未跑 `tests/run_all.sh`（程式未改）。
+- **同週其他本機排程**（龍蝦）：AI 日報 12-14/15/16/18 皆發佈 Notion；外連稽核 12-14~16 正常；podcast 12-17 沒開機未跑；Hermes cron 開機後皆補跑。沒開機缺的日報依慣例不補。
+
 ## 本次修改記錄（2026-11-09，家用機）— Search Console 複查：18/18 收錄
 
 只看報表，沒改網站。Claude 用使用者已登入的 Chrome（jesuswaytaipeisrv）唯讀查看網域資源 `jesuswaytaipei.org`：

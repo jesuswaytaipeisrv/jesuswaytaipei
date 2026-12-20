@@ -152,6 +152,7 @@
 - launchd plist 必須自設 `EnvironmentVariables` 的 `PATH` 含 `/opt/homebrew/bin`，否則腳本第一步就 `FileNotFoundError: yt-dlp`。（2026-07-17）
 - **「電腦睡眠導致 launchd 跳過」是已推翻的誤判**，別再往這個方向查；`pmset -g log` 已證實當天無 sleep/wake。（2026-07-17）
 - **本機層兩次失效都緊貼系統更新作業**（2026-09-24 以 `system_profiler SPInstallHistoryDataType` 查得）：09-10 那次沒觸發的 21:00，前 22 分鐘剛裝完 `Command Line Tools for Xcode 27.0`（9/10 20:38）；09-17 那次延遲到 21:43 才跑、一開跑就 DNS 失敗，當晚 22:24 裝的是 **macOS 27.0** 大版本更新（`pmset -g log` 紀錄在 09-17 被重置、22:24 出現 Setup Assistant 可佐證）。⚠️ **這是時間相關，不是因果證明**，unified log 已過保留期。排查週四漏更新時，**先查當天有沒有系統更新**，比重查 launchd 設定快。（2026-09-24）
+- **龍蝦週四晚上沒開機＝本機層與心跳一起漏**（2026-12-20）：launchd 不補跑關機期間錯過的 `StartCalendarInterval`，心跳也排在本機，同一段沒開機就兩個都沒跑。查漏跑先用 `~/.wifi-monitor/logs/scan.log`（每 5 分鐘一筆）重建開機時段，比 `last`／`pmset -g log` 準。
 - **告警不是永遠發得出來**：09-17 那次 `notify_failure()` 本身也失敗（`Errno 51 Network is unreachable`），因為失敗原因就是沒網路。**「沒收到 Telegram 告警」不等於「那週沒問題」**，週四晚上機器有異動時仍要看 log 或站上內容。（2026-09-24）
 - **工作樹只要有任何未提交修改，`git pull --rebase` 會整批拒絕**（`cannot pull with rebase: You have unstaged changes`），於是「內容做完、commit 也建了，卻沒 push」。2026-09-24 就是被兩個納入版控的 `.DS_Store` 擋掉整週更新。已於 2026-09-26 把 `.DS_Store` 移出版控並加進 `.gitignore`，`git_commit()` 也改用 `-c rebase.autoStash=true`。**教訓：查排程成敗不能只看「有沒有跑」，要看 `git status -sb` 的 ahead。**（2026-09-26）
 - **Gemini 翻譯可能回 503（模型高負載）**，腳本會 fallback 成中文並留 `[WARNING] 樣青英文版暫用中文，請 push 前手動確認`。這種情況 commit 照建、push 照做，**不會觸發任何告警**——週四之後看到英文頁是中文就是踩到這個。（2026-09-26）
@@ -268,6 +269,7 @@
 
 完整內容在 **`@docs/DEVLOG.md`**。大致新到舊，早期幾段的順序原本就沒排整齊，分流時維持原樣未動。
 
+- **2026-12-20（龍蝦）** — 12-17 週四本機排程與週五心跳都因龍蝦沒開機而沒跑（被帶出門），CI 補救層 yt-dlp 抓不到日期失敗；手動補推主日 12.13 `170034e`；英文講員改為「Kara, Founder of Shoes for Life」（使用者指定）
 - **2026-11-09（家用機）** — Search Console 複查：18/18 收錄（未收錄 5 頁皆轉址／標準標記）；成效 10/05～11/07 點擊 63／曝光 605、平均排序 6.5（純文件，無程式變更）
 - **2026-10-25（龍蝦）** — 10-22 本機排程漏抓樣青 10.18（選第一支含關鍵字的，原因未查明）；CI 補救層有發 Telegram 告警，心跳因早於 CI 實跑而沒抓到；手動 kickstart 補上（含主日 10.25），`fc52297`；同日起 log 記整份頻道清單＋候選序號（`test_list_logging.py`，測試 55 條）
 - **2026-10-16** — Search Console 上線十天報表：18 頁收錄 15，未收錄 3 頁已要求建立索引；成效點擊 15／曝光 175；`email` 警告是 schema validator 的、不在 Search Console（純文件，無程式變更）
